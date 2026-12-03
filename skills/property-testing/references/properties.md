@@ -10,7 +10,7 @@ Two functions undo each other: `decode(encode(x)) == x`, `parse(format(d)) == d`
 
 - Generate the *decoded* side with every value the type allows: separators, escape
   characters, empty strings, unicode, the largest number. An encoder bug hides in exactly
-  the characters the format uses itself (`;`, `=`, `%`, `"`, `\`).
+  the characters the format uses itself (semicolons, equals signs, percent signs, double-quotes, backslashes).
 - A roundtrip alone passes when both functions are the identity. Add one fixed example of
   the encoded form, or an oracle on the encoded side, when the format is specified.
 

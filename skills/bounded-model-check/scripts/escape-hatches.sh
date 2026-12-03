@@ -46,14 +46,16 @@ while IFS=$'\t' read -r kind re; do
   [ -n "$kind" ] || continue
   while IFS=$'\t' read -r f n sign text; do
     [ "$sign" = + ] || continue
-    printf '%s:%s  %-12s %s\n' "$f" "$n" "$kind" "$(printf '%s' "$text" | sed 's/^[[:space:]]*//')"
+    trimmed=$(printf '%s' "$text" | sed 's/^[[:space:]]*//')
+    printf '%s:%s  %-12s %s\n' "$f" "$n" "$kind" "$trimmed"
     found=$((found + 1))
   done < <(printf '%s\n' "$lines" | RE="$re" awk -F'\t' '$3 == "+" && $4 ~ ENVIRON["RE"]')
 done <<<"$patterns"
 
 # Lowered loop bounds: an unwind value added in a file where a larger one was removed.
 while IFS=$'\t' read -r f n text; do
-  printf '%s:%s  %-12s %s\n' "$f" "$n" lowered-bound "$(printf '%s' "$text" | sed 's/^[[:space:]]*//')"
+  trimmed=$(printf '%s' "$text" | sed 's/^[[:space:]]*//')
+  printf '%s:%s  %-12s %s\n' "$f" "$n" lowered-bound "$trimmed"
   found=$((found + 1))
 done < <(printf '%s\n' "$lines" | awk -F'\t' '
   function val(s) { if (match(s, /(unwind\(|--unwind[ =]|--default-unwind[ =]|default-unwind[ ]*=[ ]*)[0-9]+/)) { t = substr(s, RSTART, RLENGTH); gsub(/[^0-9]/, "", t); return t + 0 } return -1 }

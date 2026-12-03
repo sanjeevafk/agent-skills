@@ -32,7 +32,12 @@ is_pbt_file() { [ -f "$1" ] && grep -Eiq "$LIBS" "$1"; }
 
 hits=0
 current=""; pbt=0; newline=0; removed_max=""
-report() { hits=$((hits + 1)); printf '%s:%s  %-22s %s\n' "$current" "$newline" "$1" "$(printf '%s' "$2" | sed 's/^[[:space:]]*//' | cut -c1-120)"; }
+report() {
+  hits=$((hits + 1))
+  local trimmed
+  trimmed=$(printf '%s' "$2" | sed 's/^[[:space:]]*//' | cut -c1-120)
+  printf '%s:%s  %-22s %s\n' "$current" "$newline" "$1" "$trimmed"
+}
 
 # The run count a line sets, or empty.
 run_count() {
