@@ -2,7 +2,11 @@
 name: reframe-systems
 description: "Use when reframing a codebase or spec through formal methods, automata, compilers, PL theory, abstract interpretation, and concurrency invariants, then rewriting the description with those exact terms (/reframe-systems)."
 disable-model-invocation: true
+metadata:
+  author: sanjeevafk <230678117+sanjeevafk@users.noreply.github.com>
 ---
+
+# Reframe Systems
 
 Teach the operator the formal-methods and systems vocabulary for what they are building. Start from their actual files, code, and description—not a summary.
 

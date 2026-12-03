@@ -11,18 +11,25 @@
 # Exit 2: bad usage, <old> not on <line>, or the file was not restored.
 set -euo pipefail
 
-[ $# -ge 6 ] && [ "$5" = "--" ] || { sed -n '3,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '3,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+[ $# -ge 6 ] && [ "$5" = "--" ] || usage
 file=$1; line=$2; old=$3; new=$4; shift 5
 [ -f "$file" ] || { echo "no such file: $file" >&2; exit 2; }
-[[ $line =~ ^[0-9]+$ ]] || { echo "line must be a number: $line" >&2; exit 2; }
+[[ "$line" =~ ^[0-9]+$ ]] || { echo "line must be a number: $line" >&2; exit 2; }
 [ "$old" != "$new" ] || { echo "old and new are the same" >&2; exit 2; }
 original_line=$(sed -n "${line}p" "$file")
-case $original_line in *"$old"*) ;; *) echo "'$old' is not on $file:$line: $original_line" >&2; exit 2 ;; esac
+case "$original_line" in
+  *"$old"*) ;;
+  *) echo "'$old' is not on $file:$line: $original_line" >&2; exit 2 ;;
+esac
 
 backup=$(mktemp "${TMPDIR:-/tmp}/plant-mutant.XXXXXX")
 cp -p "$file" "$backup"
 # Restore by content: the file gets a new mtime, so build tools (cargo, tsc) rebuild it.
-restore() { cat "$backup" > "$file"; rm -f "$backup"; }
+restore() {
+  cat "$backup" > "$file"
+  rm -f "$backup"
+}
 trap restore EXIT INT TERM
 
 # A new second before each write: the mutant and the restored file never share an mtime

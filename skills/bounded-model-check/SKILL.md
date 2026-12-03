@@ -1,6 +1,8 @@
 ---
 name: bounded-model-check
 description: "Check a function against every input up to a bound. Bounded model checking: prove no panic, overflow or out-of-bounds for all inputs up to a size, not a sample. Use when the user mentions Kani, CBMC, ESBMC, bounded model checking, formal verification of a function, 'prove this never panics', 'prove no overflow', 'can this index out of bounds', unsafe Rust, a C parser, or wants 'more than property tests' for a small function that takes untrusted input (parsers, decoders, size, offset or money arithmetic). Rust: Kani. C/C++: CBMC or ESBMC. Python: CrossHair (symbolic execution, not strict BMC). Java: JBMC (experimental). Go and TypeScript: says no mature tool exists and routes to property testing. Writes harnesses with symbolic inputs, a reason for every bound and assumption, cover checks that prove the harness ran, and one planted mutant per assertion. Turns each counterexample into a unit test. Never fixes production code and never switches a check off to get a pass."
+metadata:
+  author: Daniel Moka <noreply@github.com>
 ---
 
 # Bounded model check
@@ -10,9 +12,7 @@ a solver for any input, up to the harness's size bounds, that breaks an assertio
 bounds check or an overflow check. FAILED comes with a concrete input. VERIFIED holds
 for every input inside the bound and says nothing beyond it.
 
-Supporting files sit beside this file: `scripts/`, `references/`. Fetched over HTTP?
-Fetch them from `https://raw.githubusercontent.com/dmoka/skills/main/skills/bounded-model-check/`
-with `curl -sSL` (a summarizing fetch tool paraphrases the commands away).
+Supporting files sit beside this file in `scripts/` and `references/`.
 
 `<skill>` below is the folder of this file. Run every command from the repo root. Keep
 logs in `.bmc/` and append `.bmc/` to `.gitignore` (keep its other lines). Read long output from the log file, in
@@ -149,7 +149,7 @@ its own call.
 ## Gotchas
 
 - `--concrete-playback=print` also prints a test per cover; only ``Check for `assertion` `` tests are bugs. Two of them can share one function name, so `=inplace` can write code that does not compile.
-- An unsatisfiable `kani::assume` gives no warning: only an unreached cover shows it.
+- An unsatisfiable `kani::assume` emits no diagnostic: only an unreached cover shows it.
 
 Last verified: 2026-11-25 with Claude Code (claude-opus-5-5, 18 fresh subagent runs in 3 rounds) and Kani 0.68.0 / CBMC 6.11.0 on 8 planted-bug fixtures (parser, midpoint, needle, withdraw, a correct crate, a vacuous harness, a low unwind bound, a C TLV reader): 8/8 right verdicts in rounds 2 and 3; trigger test 6/6 fire, 4/4 quiet. CrossHair, JBMC and ESBMC: not run.
 

@@ -1,6 +1,8 @@
 ---
 name: formal-verification
 description: "Model-check a design with TLA+ and everystate (no Java needed): write a small model of the code, check every reachable state, and report any counterexample in the code's own words. Use for races, retries, timeouts, locks, leases, queues, state machines, distributed protocols, or when asked to \"model-check this\", \"prove this invariant\", or \"can these steps happen in a bad order?\"."
+metadata:
+  author: Matt Carey <noreply@github.com>
 ---
 
 # Formal verification with everystate
@@ -62,7 +64,7 @@ when a model is too large to enumerate (a pass then covers only the behaviours g
    words. Then decide: is this a real bug, or did the model allow a step the code cannot take?
    Check against the code before changing either.
 6. **See it fail (mutation check).** A check that has never failed proves nothing. Break the model the way the code
-   could be broken (remove the guard, reorder two steps, swap an atomic update for read-then-write) and
+   could be broken (bypass the guard, reorder two steps, swap an atomic update for read-then-write) and
    confirm the checker reports `VIOLATION`. Keep that as a second `.cfg` or note the mutation you tried.
 7. **Verify non-vacuity & coverage.** Confirm the run explored > 0 distinct states and that every action in
    `Next` actually fired (an `ASSUME` or impossible guard can make invariants pass vacuously).

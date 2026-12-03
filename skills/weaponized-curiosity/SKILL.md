@@ -2,6 +2,8 @@
 name: weaponized-curiosity
 description: Investigate consequential or uncertain questions, compare competing explanations, and validate decisions with evidence. Use for deep technical research, architecture trade-offs, conflicting literature, hypothesis testing, reproducible benchmarks, or bounded autoresearch on a measurable objective.
 license: MIT
+metadata:
+  author: sanjeevafk <230678117+sanjeevafk@users.noreply.github.com>
 ---
 
 # Weaponized Curiosity

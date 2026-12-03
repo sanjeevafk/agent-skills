@@ -1,6 +1,8 @@
 ---
 name: parnas-audit
 description: First-principles architecture audit and modular redesign grounded in Parnas (1972) information hiding. Separates essential from accidental complexity, audits modules by the single decision each hides, eliminates semi-duplicated types and format conversions, and designs out compensating code. Use when asked to run /parnas-audit, review architecture from first principles, separate essential vs accidental complexity, reduce types and conversions, or redesign module boundaries.
+metadata:
+  author: sanjeevafk <230678117+sanjeevafk@users.noreply.github.com>
 ---
 
 # Parnas Architecture Audit (`parnas-audit`)

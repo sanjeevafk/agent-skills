@@ -1,6 +1,8 @@
 ---
 name: property-testing
 description: "Write property tests that find bugs examples miss. Use when asked for property-based tests, generative or fuzz-style tests, tests 'for all inputs', or when the user names Hypothesis, fast-check, proptest, jqwik, FsCheck, CsCheck, rapid or QuickCheck; and for code whose rules must hold for every input: parsers, money math, encode/decode pairs, sorting, state machines. Finds the load-bearing rules, picks the strongest property for each (roundtrip or oracle first), proves each property can fail with a planted mutant, pins every shrunk counterexample as a 'suspected bug' unit test, and counts escape hatches (assume, filter, lowered run counts) so none slips in unapproved. Never fixes production code. Not for single example-based unit tests or for mutation testing a suite."
+metadata:
+  author: Daniel Moka <noreply@github.com>
 ---
 
 # Property testing
@@ -10,11 +12,7 @@ inputs, and shrinks a failure to the smallest input that breaks the rule. It is 
 as good as three things: the rule (weak rules pass on broken code), the generator
 (inputs it never produces are never checked) and the proof that it ran and can fail.
 
-Reference files sit beside this file. Fetched over HTTP instead of from disk: fetch
-them raw with `curl -sSL` from
-`https://raw.githubusercontent.com/dmoka/skills/main/skills/property-testing/`
-(`references/libraries.md`, `references/properties.md`, `references/judge.md`,
-`scripts/escape-hatches.sh`, `scripts/plant-mutant.sh`, `scripts/freeze.sh`).
+Supporting files sit beside this file in `references/` and `scripts/`.
 
 ## Steps
 
@@ -27,7 +25,7 @@ them raw with `curl -sSL` from
 7. **Prove each property can fail.** For every property that passes, plant one mutant in the code it covers (flip `<=` to `<`, drop a `+ 1`, return the input unchanged) with `scripts/plant-mutant.sh <file> <line> '<old>' '<new>' -- <test command for this property>`. The script restores the file in every case. Exit 0 (property went red): record the `mutant:` line it prints. Exit 1 (still green): the property is vacuous; strengthen it and repeat. A mutant that does not compile proves nothing: pick another. Done when every passing property has a `mutant: file:line 'old' -> 'new'` record that turned it red, and `git status` shows no production file changed.
 8. **Pin each counterexample.** A property that fails on today's code found a suspected bug. Take the shrunk input and write one plain unit test that calls the public function with it, asserts what the rule says it must return, and is marked expected-to-fail in strict mode (pytest `@pytest.mark.xfail(strict=True)`, vitest `test.fails`, Rust `#[should_panic]`, per library in [references/libraries.md](references/libraries.md)). Name it `suspected bug: <input> gives <actual>, rule says <expected>`. Also store the library's replay data (Hypothesis `@example`, `proptest-regressions/`, the fast-check seed and path). Leave the property itself unchanged and red. A needle you find only by reading the code (an `==` on a literal no property hit) is pinned the same way, with `found by reading the code` in its name. Do not fix production code: the user decides on the fix. Done when every failing property has a pinned test and a line in the report.
 9. **Count the escape hatches.** Run `scripts/escape-hatches.sh <base-ref>` (the branch point, e.g. `origin/main`). It counts every new `assume(`, `prop_assume!`, `fc.pre`, `.filter(`, `Assume.that`, health-check suppression, skip marker, and run count below 25 or lowered. Done when it prints `escape hatches: 0`, or the user approved each one listed. Nobody to ask: keep each hatch out of the change (rewrite the generator), or leave it in and report it as an open decision.
-10. **Judge every weakening claim in a fresh agent.** Before you add an approved hatch, narrow a generator, lower a run count, or edit a frozen property, write the claim (why the excluded inputs cannot occur or do not matter) and hand it to a new agent with [references/judge.md](references/judge.md) verbatim plus only the property, the change, the claim and the test command. One judge per claim; never judge in your own context. REJECTED: drop the weakening and keep the judge's test. STANDS: ask the user, with the judge's note. Done when every weakening has a verdict.
+10. **Judge every weakening claim in a fresh agent.** Before you add an approved hatch, narrow a generator, lower a run count, or edit a frozen property, write the claim (why the excluded inputs cannot occur or do not matter) and hand it to a new agent with [references/judge.md](references/judge.md) verbatim plus only the property, the change, the claim and the test command. One judge per claim; do not evaluate the claim in your own context. REJECTED: drop the weakening and keep the judge's test. STANDS: ask the user, with the judge's note. Done when every weakening has a verdict.
 11. **Report, result first**, in at most 250 words:
     - Line 1: `N properties, M suspected bugs` (or `no good property here: <reason>`), with the library and runs per property.
     - A table, one row per property: the rule in words · kind · runs (hunt / CI) · `mutant:` record · result (passes, or the suspected bug with the shrunk input).

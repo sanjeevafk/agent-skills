@@ -1,6 +1,8 @@
 ---
 name: shrink-anything
 description: Make a codebase smaller without changing what it does - remove dead code, dead files, unused dependencies and duplicated code in any mix of languages, keeping each cut only if the project's own tests still pass. Use when the user wants less code, a lighter app or bundle, fewer dependencies, a cleanup after AI-generated or legacy code, or asks what in the repo is unused.
+metadata:
+  author: Matt Carey <noreply@github.com>
 ---
 
 # shrink-anything

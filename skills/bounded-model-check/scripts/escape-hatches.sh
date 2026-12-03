@@ -32,7 +32,9 @@ added_lines() {
     /^\+/ { t = substr($0, 2); gsub(/\t/, " ", t); printf "%s\t%d\t+\t%s\n", f, n, t; n++; next }
     /^-/ && !/^--- / { t = substr($0, 2); gsub(/\t/, " ", t); printf "%s\t0\t-\t%s\n", f, t }'
   git ls-files --others --exclude-standard -z | while IFS= read -r -d '' f; do
-    case $f in target/*|*/target/*|node_modules/*|.bmc/*) continue ;; esac   # build output, logs
+    case "$f" in
+      target/*|*/target/*|node_modules/*|.bmc/*) continue ;;
+    esac
     grep -Iq . "$f" 2>/dev/null || continue                                 # binary or empty
     awk -v f="$f" '{ t = $0; gsub(/\t/, " ", t); printf "%s\t%d\t+\t%s\n", f, NR, t }' "$f"
   done
