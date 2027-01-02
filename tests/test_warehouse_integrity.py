@@ -56,6 +56,26 @@ class TestWarehouseIntegrity(unittest.TestCase):
             if os.path.islink(p):
                 self.assertTrue(os.path.exists(p), f"skills/{name} is a broken symlink")
 
+    def test_no_vendored_lockfiles(self):
+        """Vendored collections/skills must not carry dependency lockfiles that trigger alert noise."""
+        lockfiles = {
+            "package-lock.json", "yarn.lock", "pnpm-lock.yaml",
+            "Cargo.lock", "go.sum", "uv.lock", "poetry.lock",
+        }
+        allow_prefixes = (os.path.join("skills", "dependency-auditor") + os.sep,)
+        found = []
+        for root_dir in ("collections", "skills"):
+            base = os.path.join(ROOT, root_dir)
+            if not os.path.isdir(base):
+                continue
+            for dirpath, _, filenames in os.walk(base):
+                for fn in filenames:
+                    if fn in lockfiles:
+                        rel = os.path.relpath(os.path.join(dirpath, fn), ROOT)
+                        if not rel.startswith(allow_prefixes):
+                            found.append(rel)
+        self.assertEqual(found, [], f"Unexpected vendored lockfiles: {found}")
+
 
 if __name__ == "__main__":
     unittest.main()
