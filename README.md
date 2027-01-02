@@ -1,6 +1,6 @@
 # Agent Skills Warehouse
 
-A curated cold-storage warehouse and offline catalog of 2,330+ specialized agent skill suites across Claude Code, Google Antigravity, OpenAI Codex, OpenCode, and Pi.
+A curated cold-storage warehouse and offline catalog of 2,655 specialized agent skill suites across Claude Code, Google Antigravity, OpenAI Codex, OpenCode, and Pi.
 
 ## Quick Start
 
@@ -17,7 +17,7 @@ Binary media (images, audio, video) is kept out of git and published as release 
 ## Architecture
 
 1. **On-Demand Router (`skills/skill-router` + `./bin/agent-skills`):** Single active entry point that discovers and loads specialized skills JIT in <0.5 ms without bloating the system prompt.
-2. **Warehouse Storage (`collections/` & `skills/`):** **2,300+ specialized domain playbooks** across **34 domain collections** (LLM fine-tuning & MLOps, red-teaming & security, Golang, Rust, design systems, bioinformatics, financial modeling). Identical skills in `skills/` symlink to `collections/`.
+2. **Warehouse Storage (`collections/` & `skills/`):** **2,655 specialized domain playbooks** across **70 domain collections** (LLM fine-tuning & MLOps, red-teaming & security, Golang, Rust, design systems, bioinformatics, financial modeling). Identical skills in `skills/` symlink to `collections/`.
 
 ## Recent Upgrades & Ingestions
 
@@ -55,7 +55,7 @@ Skill retrieval is powered by a high-precision **Weighted BM25 search engine** (
 ## Commands
 
 ```bash
-# High-speed FTS5 search (<0.5ms) across 2,100+ skills
+# High-speed FTS5 search (<2ms) across 2,655 skills
 agent-skills find <query>
 
 # Print full skill content or file path
