@@ -1,0 +1,132 @@
+// HTTP API key resolution helpers (env vars / key files) for the openai-http
+// backend. The `patina auth` subcommand lives in src/commands/auth.js.
+import { readFileSync } from 'node:fs';
+import { inputError } from './errors.js';
+import { PROVIDERS } from './providers.js';
+
+/**
+ * Environment variable names checked for HTTP provider authentication:
+ * PATINA_API_KEY plus each provider preset's key variable.
+ *
+ * @type {string[]}
+ */
+export const HTTP_KEY_ENV_VARS = uniqueEnvVars([
+  'PATINA_API_KEY',
+  ...Object.values(PROVIDERS).map((provider) => provider.apiKeyEnv),
+]);
+
+// Default openai-http runs against the OpenAI-compatible default endpoint, so
+// only generic/OpenAI keys make it authenticated without an explicit provider.
+const DEFAULT_HTTP_KEY_ENV_VARS = [
+  'PATINA_API_KEY',
+  'OPENAI_API_KEY',
+];
+
+/**
+ * Build the key lookup order for a selected provider.
+ *
+ * @param {string} [providerApiKeyEnv] Provider-specific key env var, such as GEMINI_API_KEY.
+ * @returns {string[]} Unique env var names in lookup order.
+ */
+export function providerHttpKeyEnvVars(providerApiKeyEnv) {
+  if (!providerApiKeyEnv) return DEFAULT_HTTP_KEY_ENV_VARS;
+  return uniqueEnvVars([providerApiKeyEnv, 'PATINA_API_KEY']);
+}
+
+/**
+ * Inspect where an HTTP API key would be read from without exposing the secret.
+ *
+ * @param {object} [options] Inspection options.
+ * @param {Record<string,string|undefined>} [options.env=process.env] Environment map to inspect.
+ * @param {Function} [options.readFile] File reader for PATINA_API_KEY_FILE.
+ * @param {string[]} [options.envVars=DEFAULT_HTTP_KEY_ENV_VARS] Env vars to check.
+ * @returns {{ok: boolean, source: string|null, envVars: string[], filePath: string|null, detail: string}} Source diagnostics.
+ */
+export function inspectHttpApiKeySource({
+  env = process.env,
+  readFile = readFileSync,
+  envVars = DEFAULT_HTTP_KEY_ENV_VARS,
+} = {}) {
+  const filePath = env.PATINA_API_KEY_FILE;
+  if (filePath) {
+    const file = readApiKeyFile(filePath, readFile);
+    return file.ok
+      ? { ok: true, source: 'PATINA_API_KEY_FILE', envVars: [], filePath, detail: `Authenticated via PATINA_API_KEY_FILE (${filePath}).` }
+      : { ok: false, source: 'PATINA_API_KEY_FILE', envVars: [], filePath, detail: file.detail };
+  }
+
+  const present = uniqueEnvVars(envVars).filter((key) => env[key]);
+  if (present.length > 0) {
+    return { ok: true, source: present[0], envVars: present, filePath: null, detail: `Authenticated via ${present.join(', ')}.` };
+  }
+
+  return {
+    ok: false,
+    source: null,
+    envVars: [],
+    filePath: null,
+    detail: 'Set PATINA_API_KEY, PATINA_API_KEY_FILE, OPENAI_API_KEY, or select a provider with its key.',
+  };
+}
+
+/**
+ * Resolve the HTTP API key from a key file or environment.
+ *
+ * @param {object} [options] Resolution options.
+ * @param {string} [options.apiKeyFile] Explicit key file path.
+ * @param {Record<string,string|undefined>} [options.env=process.env] Environment map.
+ * @param {Function} [options.readFile] File reader for key files.
+ * @param {string[]} [options.envVars=DEFAULT_HTTP_KEY_ENV_VARS] Env var lookup order.
+ * @returns {string|undefined} Resolved key value, or undefined when unauthenticated.
+ * @throws {PatinaCliError} When the configured key file cannot be read or is empty.
+ */
+export function resolveHttpApiKey({
+  apiKeyFile,
+  env = process.env,
+  readFile = readFileSync,
+  envVars = DEFAULT_HTTP_KEY_ENV_VARS,
+} = {}) {
+  const filePath = apiKeyFile || env.PATINA_API_KEY_FILE;
+  if (filePath) {
+    const file = readApiKeyFile(filePath, readFile);
+    if (!file.ok) {
+      throw inputError(
+        file.what,
+        file.detail,
+        'Check the path, write the key into the file, or unset PATINA_API_KEY_FILE.'
+      );
+    }
+    return file.key;
+  }
+
+  const source = inspectHttpApiKeySource({ env, readFile, envVars });
+  return source.ok ? env[source.source] : undefined;
+}
+
+function uniqueEnvVars(envVars) {
+  return [...new Set(envVars.filter(Boolean))];
+}
+
+function readApiKeyFile(filePath, readFile) {
+  let contents;
+  try {
+    contents = readFile(filePath, 'utf8');
+  } catch (err) {
+    return {
+      ok: false,
+      what: 'cannot read API key file',
+      detail: `${filePath}: ${err.message}`,
+    };
+  }
+
+  const key = contents.trim();
+  if (!key) {
+    return {
+      ok: false,
+      what: 'API key file is empty',
+      detail: filePath,
+    };
+  }
+
+  return { ok: true, key };
+}

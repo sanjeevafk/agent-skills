@@ -1,0 +1,1 @@
+The newly released Notion template pack takes a new approach to helping modern teams work as efficiently as possible. It offers 30 templates optimized for a range of workflows, with a design that makes them easy for anyone to use.

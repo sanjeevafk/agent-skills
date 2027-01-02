@@ -1,0 +1,18 @@
+// Node adapter for the shared deterministic analyzer. File loading stays here.
+import { analyzeText as analyzeCore } from './analyzer.js';
+import { loadLexicon } from './lexicon.js';
+
+export function analyzeText(text, opts = {}) {
+  const { lang = 'en', repoRoot, lexicon: providedLexicon } = opts;
+  const lexicon = providedLexicon ?? (repoRoot ? loadLexicon(lang, repoRoot) : { strict: [], phrases: [] });
+  return analyzeCore(text, { ...opts, lang, lexicon });
+}
+
+export { splitParagraphs, splitSentences, splitProseSentences, tokenize } from './segment.js';
+export {
+  burstinessCV, mattr, classifyBurstiness, classifyMattr, classifyKoreanDiagnostics,
+  koreanDiagnostics, commaDensity, koreanPosDiversityProxy, koreanSpacingFeatures,
+  koreanPostEditeseFeatures, koreanEndingMonotony, detectKoreanRegister,
+} from './stylometry.js';
+export { loadLexicon, computeDensity } from './lexicon.js';
+export { buildDocumentSignals } from './document-signals.js';
